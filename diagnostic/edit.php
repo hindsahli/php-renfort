@@ -1,42 +1,41 @@
-<?php 
-$dsn = 'mysql:host=localhost;dbname=velo_nador' ;
-$user = 'root' ;
-$passwd = 'Mysql123' ;
-$connection = new PDO($dsn, $user, $passwd) ;
+<?php
 
-if (isset($_GET['id'])) {
+//À faire : L’adresse edit.php?id=4 ouvre un formulaire avec le prix du vélo 4. 
+// L’envoi enregistre le nouveau prix dans la base.
 
-    $id = $_GET['id'];
+require '5.php' ;
+// edit.php?id=4
 
-    $stmt = $connection->prepare("SELECT * FROM velos WHERE id = ?");
-    $stmt->execute([$id]);
-
-    $velo = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (isset($_POST['prix_jour'])) {
-
-        $prix = $_POST['prix_jour'];
-
-        $stmt = $connection->prepare("UPDATE velos SET prix_jour = ? WHERE id = ?");
-        $stmt->execute([$prix, $id]);
-
-        echo "Prix modifié avec succès";
-
-        $velo['prix_jour'] = $prix;
+$ID = null ;
+if(isset($_GET['id']))
+    {
+    $ID = $_GET['id'] ;
     }
+if($_SERVER['REQUEST_METHOD'] == 'POST'){
+    $infos = $_POST ;
+    if(!empty($infos['prix_jour']))
+        {
+            $stmt = $connection->prepare("UPDATE velos SET prix_jour = :prix_jour where id = :ID ");
+            $stmt->execute([
+                ':prix_jour' => $infos['prix_jour'] ,
+                ':ID'  => $ID
+            ]);
+        }
+        header("Location : 5.php");
+        exit;
 }
+
+
 ?>
 
 <!DOCTYPE html>
 <body>
-    <h1>Modifier velo</h1>
-    <h2>Modifier le prix du vélo</h2>
+    <h2>Modifier le prix du vélo  </h2>
         <form method="POST">
             <label>Prix par jour :</label>
             <input
                 type="number"
-                name="prix_jour"
-                value="<?= htmlspecialchars($velo['prix_jour']) ?>"/>
+                name="prix_jour" />
             <button type="submit">Modifier</button>
         </form>
 </body>
